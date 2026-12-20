@@ -20,8 +20,8 @@ function buildScene() {
   const p = dome.getAttribute('position')
   for (let i = 0; i < p.count; i++) {
     const y = p.getY(i) / 30
-    const top = new THREE.Color(0.05, 0.055, 0.07)
-    const mid = new THREE.Color(0.012, 0.012, 0.016)
+    const top = new THREE.Color(0.035, 0.038, 0.05)
+    const mid = new THREE.Color(0.006, 0.006, 0.009)
     const bot = new THREE.Color(0.03, 0.026, 0.024)
     const c = y > 0 ? mid.clone().lerp(top, Math.pow(y, 1.5)) : mid.clone().lerp(bot, Math.pow(-y, 0.8))
     col.push(c.r, c.g, c.b)
@@ -44,18 +44,22 @@ function buildScene() {
     return mesh
   }
   const cool = new THREE.Color(0.9, 0.94, 1)
-  // overhead softbox
-  panel(7, 3.2, [0, 7, 0.6], cool, 1.6)
-  // key strip, upper-left-front (matches KEY_DIR)
-  panel(1.1, 9, [-5.5, 3.2, 4.2], cool, 6.5)
-  // tall thin rim strip, right-back
-  panel(0.5, 10, [6, 1, -2.5], cool, 4)
-  // low front diffuser (wide, gives the band its long horizontal highlight)
-  panel(6, 0.7, [0.5, -0.6, 7], cool, 2.2)
+  const white = new THREE.Color(1, 1, 1)
+  // three bright studio softboxes: crisp, high-contrast highlights that run across the metal as it turns
+  // 1. big key softbox, upper-left-front (matches KEY_DIR)
+  panel(3.2, 4.2, [-5.2, 4.2, 4.6], white, 14)
+  // 2. tall strip box on the right, slightly behind: a sharp vertical streak on the band edges
+  panel(1.1, 11, [6.2, 1.2, -1.6], cool, 11)
+  // 3. overhead box: lights the top of the band and the inside of the ring for the 3/4 camera
+  panel(5.5, 2.4, [0.6, 7.5, 1.2], white, 9)
+  // fill: low front diffuser (long horizontal highlight), kept dim for contrast
+  panel(6, 0.6, [0.5, -0.8, 7], cool, 1.6)
+  // thin back-left kicker strip for a rim line in the dark side
+  panel(0.35, 8, [-4.5, 1, -5.5], cool, 7)
   // small moon disc high left-back
   panel(1.6, 1.6, [-3.5, 5, -5], MOON, 9, true)
   // faint candle, low right
-  panel(2.2, 1.4, [5, -1.8, 3.5], CANDLE, 0.8)
+  panel(2.2, 1.4, [5, -1.8, 3.5], CANDLE, 0.9)
   // floor bounce
   const floor = panel(14, 14, [0, -6, 0], new THREE.Color(0.16, 0.16, 0.18), 1)
   floor.rotation.set(-Math.PI / 2, 0, 0)
