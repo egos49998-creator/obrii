@@ -198,24 +198,29 @@ export function PageTransition() {
 }
 
 /* ------------------------------------------------------------------ navigation API */
-function splitTo(to: string) {
-  const url = new URL(to, window.location.href)
-  return { url, sameOrigin: url.origin === window.location.origin }
+// Resolve against a fixed origin so it works the same with BrowserRouter and HashRouter (static demo build).
+const LOCAL = 'http://obrii.local'
+function splitTo(to: string, fromPath = '/') {
+  const url = new URL(to, LOCAL + fromPath)
+  return { url, sameOrigin: url.origin === LOCAL }
 }
 
 /** Navigate with the curtain (default) or instantly ('none' — used by shared-element catalog→product transitions). */
 export function useTransitionNavigate() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const here = useRef(location)
+  here.current = location
   return useCallback(
     (to: string, opts: TransitionOptions = {}) => {
       const variant = opts.variant ?? 'curtain'
       const go = () => navigate(to, { replace: opts.replace })
       if (variant === 'none' || typeof window === 'undefined') { go(); return }
-      const { url } = splitTo(to)
-      const here = window.location
-      if (url.pathname === here.pathname && url.search === here.search) {
+      const cur = here.current
+      const { url } = splitTo(to, cur.pathname)
+      if (url.pathname === cur.pathname && url.search === cur.search) {
         // same page: just move there
-        if (url.hash) { if (url.hash !== here.hash) navigate(to, { replace: true }); else scrollToHash(url.hash) }
+        if (url.hash) { if (url.hash !== cur.hash) navigate(to, { replace: true }); else scrollToHash(url.hash) }
         else scrollToHash('')
         return
       }

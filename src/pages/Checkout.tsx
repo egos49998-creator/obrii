@@ -83,9 +83,8 @@ export default function Checkout() {
       lang,
     }
     try {
-      const res = await fetch('/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-      const data = (await res.json().catch(() => null)) as { ok?: boolean; orderId?: string; demo?: boolean; total?: number } | null
-      if (!res.ok || !data?.ok || !data.orderId) throw new Error('order_failed')
+      const { ok, data } = await postOrder(payload)
+      if (!ok || !data?.ok || !data.orderId) throw new Error('order_failed')
       snapshot.current = items
       setStatus('done')
       try {
@@ -288,4 +287,17 @@ function EmptyCheckout() {
       <TransitionLink to="/catalog" className={s.emptyLink}>{t('shop.checkout.emptyCta')} <ArrowIcon width={18} height={18} /></TransitionLink>
     </div>
   )
+}
+
+type OrderResponse = { ok?: boolean; orderId?: string; demo?: boolean; total?: number } | null
+
+/** POST /api/order. In the static demo build (no server) the same order logic runs in the browser, always in demo mode. */
+async function postOrder(payload: unknown): Promise<{ ok: boolean; data: OrderResponse }> {
+  if (import.meta.env.VITE_STATIC_DEMO === '1') {
+    const { handleOrder } = await import('../../api/_lib/handleOrder')
+    const { status, body } = await handleOrder(JSON.parse(JSON.stringify(payload)), {})
+    return { ok: status >= 200 && status < 300, data: body as OrderResponse }
+  }
+  const res = await fetch('/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+  return { ok: res.ok, data: (await res.json().catch(() => null)) as OrderResponse }
 }

@@ -9,6 +9,8 @@ export function checkAsset(src: string, kind: Kind): Promise<boolean> {
   const key = `${kind}:${src}`
   let p = cache.get(key)
   if (!p) {
+    // static demo build ships no client media: skip the probe, show the designed placeholders
+    if (import.meta.env.VITE_STATIC_DEMO === '1') return Promise.resolve(false)
     p = fetch(src, { method: 'HEAD' })
       .then((r) => r.ok && (r.headers.get('content-type') ?? '').toLowerCase().startsWith(`${kind}/`))
       .catch(() => false)

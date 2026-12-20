@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect } from 'react'
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router'
+import { BrowserRouter, HashRouter, Route, Routes, useLocation } from 'react-router'
 import { useHtmlLang, useT } from './i18n'
 import { useApp } from './lib/appStore'
 import { SharedCanvas } from './three/SharedCanvas'
@@ -72,10 +72,13 @@ function Shell() {
   )
 }
 
+// Static demo build (no server rewrites, e.g. an embedded preview) routes on the hash.
+const Router = import.meta.env.VITE_ROUTER === 'hash' ? HashRouter : BrowserRouter
+
 export default function App() {
   return (
-    <BrowserRouter>
+    <Router>
       <Shell />
-    </BrowserRouter>
+    </Router>
   )
 }
