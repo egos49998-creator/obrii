@@ -61,7 +61,7 @@ export function Exploded() {
     // anchors on the right half get their copy to the right (and vice versa), so text never covers the ring
     const sides = pts.map((pt) => (pt.x >= w * 0.5 ? 'right' : 'left'))
     // every copy on one side shares a column (aligned, clear of the widest part) ...
-    const minLead = Math.min(224, Math.max(72, w * 0.15))
+    const minLead = Math.min(300, Math.max(96, w * 0.2)) // wide enough to clear the flying "925" plate
     const rightCol = Math.max(-Infinity, ...pts.filter((_, i) => sides[i] === 'right').map((p) => p.x)) + minLead
     const leftCol = Math.min(Infinity, ...pts.filter((_, i) => sides[i] === 'left').map((p) => p.x)) - minLead
     // ... and copies keep a minimum vertical distance, so neighbours never overlap while the ring is opening
