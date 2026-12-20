@@ -107,7 +107,9 @@ export function PageTransition() {
       new Promise<void>((resolve) => {
         current?.kill()
         current = tl
-        tl.eventCallback('onComplete', () => resolve())
+        // keep the timeline's own onComplete (e.g. setIdle) — overwriting it left the overlay active and blocking clicks
+        const own = tl.eventCallback('onComplete') as (() => void) | undefined
+        tl.eventCallback('onComplete', () => { own?.(); resolve() })
         tl.eventCallback('onInterrupt', () => resolve())
       })
 
