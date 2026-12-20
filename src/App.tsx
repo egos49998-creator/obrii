@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { BrowserRouter, HashRouter, Route, Routes, useLocation } from 'react-router'
 import { useHtmlLang, useT } from './i18n'
 import { useApp } from './lib/appStore'
@@ -37,6 +37,22 @@ function useDocumentTitle() {
   }, [pathname, lang, t, pick])
 }
 
+const INTRO_KEY = 'obrii-intro-seen'
+
+/** The preloader plays once per browser session, and only when the visit starts on the home page. */
+let introDecision: boolean | null = null // decided once per page load (StrictMode runs initialisers twice)
+function shouldShowPreloader() {
+  if (introDecision !== null) return introDecision
+  const path = import.meta.env.VITE_ROUTER === 'hash' ? window.location.hash.replace(/^#/, '').split(/[?#]/)[0] || '/' : window.location.pathname
+  let seen = false
+  try {
+    seen = sessionStorage.getItem(INTRO_KEY) === '1'
+    sessionStorage.setItem(INTRO_KEY, '1')
+  } catch { /* storage unavailable: fall back to route check only */ }
+  introDecision = !seen && path === '/'
+  return introDecision
+}
+
 function Shell() {
   useHtmlLang()
   useDocumentTitle()
@@ -44,6 +60,9 @@ function Shell() {
   const loaded = useApp((s) => s.loaded)
   const setLoaded = useApp((s) => s.setLoaded)
   const onPreloaded = useCallback(() => setLoaded(true), [setLoaded])
+  const [intro] = useState(shouldShowPreloader)
+  // no preloader this time: reveal straight away (hero intro and 'mount' reveals wait for `loaded`)
+  useEffect(() => { if (!intro) setLoaded(true) }, [intro, setLoaded])
 
   return (
     <SmoothScroll>
@@ -67,7 +86,7 @@ function Shell() {
       <PageTransition />
       <Cursor />
       <Grain />
-      {!loaded && <Preloader onComplete={onPreloaded} />}
+      {intro && !loaded && <Preloader onComplete={onPreloaded} />}
     </SmoothScroll>
   )
 }

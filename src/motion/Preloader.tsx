@@ -30,8 +30,9 @@ function arcPath(k: number) {
   return d
 }
 
-const MIN_DURATION = 2.4
-const MAX_WAIT = 7
+// whole sequence (fill → ring → open) stays within ~2–2.5 s; slow networks never hold the page longer
+const MIN_DURATION = 0.9
+const MAX_WAIT = 1.4
 
 function Stage({ hint, brand }: { hint: string; brand: string }) {
   const d0 = arcPath(0)
@@ -111,9 +112,9 @@ export function Preloader({ onComplete }: { onComplete: () => void }) {
       document.body.appendChild(ghost)
       const gh = ghost.querySelectorAll(`.${s.half}`)
       gsap.timeline({ defaults: { ease: EASE.inOut }, onComplete: () => ghost.remove() })
-        .to(gh[0], { yPercent: -101, duration: 1.15 }, 0)
-        .to(gh[1], { yPercent: 101, duration: 1.15 }, 0)
-        .to(ghost.querySelectorAll('[data-pl="moon"]'), { opacity: 0, duration: 0.6, ease: 'power1.in' }, 0.25)
+        .to(gh[0], { yPercent: -101, duration: 0.75 }, 0)
+        .to(gh[1], { yPercent: 101, duration: 0.75 }, 0)
+        .to(ghost.querySelectorAll('[data-pl="moon"]'), { opacity: 0, duration: 0.45, ease: 'power1.in' }, 0.15)
       el.style.visibility = 'hidden'
       finish()
     }
@@ -123,7 +124,7 @@ export function Preloader({ onComplete }: { onComplete: () => void }) {
         counts.forEach((c) => (c.textContent = '100'))
         const t0 = performance.now()
         tick = () => {
-          if (!(sig.fonts || performance.now() - t0 > 1000)) return
+          if (!(sig.fonts || performance.now() - t0 > 800)) return
           gsap.ticker.remove(tick!)
           tick = null
           gsap.to(el, { opacity: 0, duration: 0.5, delay: 0.2, ease: 'none', onComplete: finish })
@@ -136,6 +137,7 @@ export function Preloader({ onComplete }: { onComplete: () => void }) {
       const ease = gsap.parseEase('power2.inOut')
       let shown = 0
       let lastN = -1
+      let prev = start
       const render = (p: number) => {
         const n = Math.round(p * 100)
         if (n !== lastN) {
@@ -146,13 +148,16 @@ export function Preloader({ onComplete }: { onComplete: () => void }) {
         fills.forEach((f) => f.setAttribute('stroke-dashoffset', String(L * (1 - p))))
       }
       tick = () => {
-        const elapsed = (performance.now() - start) / 1000
+        const now = performance.now()
+        const elapsed = (now - start) / 1000
+        const dt = Math.min(0.1, (now - prev) / 1000)
+        prev = now
         const real = (+sig.fonts + +sig.load) / 2
         const ready = real === 1 || elapsed > MAX_WAIT
         const cap = ready ? 1 : 0.55 + 0.3 * real + Math.min(0.08, elapsed * 0.012)
         const target = Math.min(ease(Math.min(1, elapsed / MIN_DURATION)), cap)
-        shown += (target - shown) * 0.14
-        if (target >= 1 && shown > 0.996) shown = 1
+        shown += (target - shown) * (1 - Math.exp(-dt * 16)) // frame-rate independent
+        if (target >= 1 && shown > 0.985) shown = 1
         render(shown)
         if (shown === 1) {
           gsap.ticker.remove(tick!)
@@ -166,10 +171,10 @@ export function Preloader({ onComplete }: { onComplete: () => void }) {
         const bend = { k: 0 }
         gsap.set(el, { '--fsw': 1.25 })
         const tl = gsap.timeline({ defaults: { ease: EASE.inOut } })
-        tl.to(q('="meta"'), { opacity: 0, y: (i) => (i ? -8 : 8), duration: 0.45, ease: 'power2.in' }, 0.1)
+        tl.to(q('="meta"'), { opacity: 0, y: (i) => (i ? -8 : 8), duration: 0.3, ease: 'power2.in' }, 0.05)
           .to(bend, {
             k: 1,
-            duration: 1.1,
+            duration: 0.55,
             ease: 'power3.inOut',
             onUpdate: () => {
               const d = arcPath(bend.k)
@@ -177,12 +182,12 @@ export function Preloader({ onComplete }: { onComplete: () => void }) {
             },
           }, 0.15)
           // ring flares with moonlight
-          .to(q('="moon"'), { opacity: 1, scale: 1, duration: 0.45, ease: 'power2.out' }, 0.95)
-          .to(el, { '--fsw': 2.2, duration: 0.35, ease: 'power2.out' }, 1.0)
-          .to(q('="moon"'), { opacity: 0.45, scale: 1.2, duration: 0.9, ease: 'power2.inOut' }, 1.4)
-          .to(el, { '--fsw': 1.4, duration: 0.7 }, 1.35)
+          .to(q('="moon"'), { opacity: 1, scale: 1, duration: 0.25, ease: 'power2.out' }, 0.5)
+          .to(el, { '--fsw': 2.2, duration: 0.2, ease: 'power2.out' }, 0.52)
+          .to(q('="moon"'), { opacity: 0.45, scale: 1.2, duration: 0.4, ease: 'power2.inOut' }, 0.72)
+          .to(el, { '--fsw': 1.4, duration: 0.3 }, 0.72)
           // the screen opens along the horizon
-          .add(open, 1.6)
+          .add(open, 0.78)
         finaleTl = tl
       }
     }, el)

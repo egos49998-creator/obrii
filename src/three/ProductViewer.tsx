@@ -12,18 +12,19 @@ import { Fallback } from './core/Fallback'
 import { Stage } from './core/Stage'
 import { cx } from './core/cx'
 import { L3 } from './core/i18n'
-import { fitDistance, getModel } from './core/models'
+import { frameDistance, getModel, showcaseElevation } from './core/models'
 import { useGliders } from './core/useGliders'
 import s from './three.module.css'
 
 export interface ProductViewerProps { product: Product; className?: string }
 
 type Angle = 'front' | 'side' | 'top'
-const DIRS: Record<Angle, THREE.Vector3> = {
-  front: new THREE.Vector3(0, 0.12, 1).normalize(),
-  side: new THREE.Vector3(1, 0.12, 0.02).normalize(),
+/** Camera directions. "Front" is the 3/4 showcase angle (elevated), so the piece reads in volume from the start. */
+const dirs = (elev: number): Record<Angle, THREE.Vector3> => ({
+  front: new THREE.Vector3(0.38, Math.tan(elev), 1).normalize(),
+  side: new THREE.Vector3(1, 0.22, 0.04).normalize(),
   top: new THREE.Vector3(0, 1, 0.035).normalize(),
-}
+})
 const FOV = 30
 
 interface Cmd { dir: THREE.Vector3 | null; resetZoom: boolean }
@@ -33,12 +34,13 @@ const _q = new THREE.Quaternion()
 
 function ViewerScene({ product, el, cmd }: { product: Product; el: HTMLElement; cmd: RefObject<Cmd> }) {
   const tpl = getModel(product)
+  const front = useMemo(() => dirs(showcaseElevation(product.model.kind)).front, [product])
   const obj = useMemo(() => tpl.object.clone(true), [tpl])
   const cam = useRef<THREE.PerspectiveCamera>(null)
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null)
   const animateGliders = useGliders(obj)
   const base = useRef(0)
-  const idle = useRef(0)
+  const idle = useRef(3)
   const reduced = useMemo(() => prefersReducedMotion(), [])
 
   useFrame((state, delta) => {
@@ -46,10 +48,11 @@ function ViewerScene({ product, el, cmd }: { product: Product; el: HTMLElement; 
     const ctl = controls.current
     if (!c || !ctl) return
     const dt = Math.min(delta, 0.05)
-    const d = fitDistance(tpl.fit, FOV, c.aspect || 1, 1.05)
+    // the piece fills ~70–80% of the viewer
+    const d = frameDistance(tpl.fit, FOV, c.aspect || 1, 0.86)
     if (!base.current) {
       base.current = d
-      c.position.copy(DIRS.front).multiplyScalar(d)
+      c.position.copy(front).multiplyScalar(d)
     }
     base.current = d
     ctl.minDistance = d * 0.5
@@ -68,9 +71,9 @@ function ViewerScene({ product, el, cmd }: { product: Product; el: HTMLElement; 
       c.position.copy(ctl.target).addScaledVector(from, nl)
       if (from.angleTo(k.dir) < 0.003 && Math.abs(nl - d) < d * 0.005) k.dir = null
     }
-    // gentle auto-rotate after a few idle seconds
+    // auto-rotate from the start; it pauses while the visitor drags and resumes after a short rest
     idle.current += dt
-    ctl.autoRotate = !reduced && !k.dir && idle.current > 4
+    ctl.autoRotate = !reduced && !k.dir && idle.current > 2.5
     animateGliders(state.clock.elapsedTime, reduced)
   })
 
@@ -84,7 +87,7 @@ function ViewerScene({ product, el, cmd }: { product: Product; el: HTMLElement; 
         enablePan={false}
         rotateSpeed={0.65}
         zoomSpeed={0.6}
-        autoRotateSpeed={0.55}
+        autoRotateSpeed={0.9}
         onStart={() => {
           idle.current = 0
           cmd.current.dir = null
@@ -107,7 +110,7 @@ export function ProductViewer({ product, className }: ProductViewerProps) {
 
   const go = (a: Angle) => {
     setActive(a)
-    cmd.current.dir = DIRS[a].clone()
+    cmd.current.dir = dirs(showcaseElevation(product.model.kind))[a].clone()
   }
 
   return (

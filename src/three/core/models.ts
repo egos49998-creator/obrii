@@ -23,6 +23,8 @@ export interface Fit {
   radiusXZ: number
   /** max |y - center.y| */
   halfH: number
+  /** bounding-sphere radius around center (framing for any viewing angle) */
+  radius: number
 }
 
 export interface ModelTemplate {
@@ -48,12 +50,12 @@ export function getModel(product: Pick<Product, 'id' | 'model'>): ModelTemplate 
 const ringCache = new Map<string, { geometry: THREE.BufferGeometry; material: THREE.MeshPhysicalMaterial; profileH: number }>()
 
 /** Lathe ring with baked engraving. Shared by product views, hero and exploded view. */
-export function getRingParts(profile: 'knife' | 'band' | 'dome' | 'thin', engraving: Engraving, width: number, seed: number) {
-  const key = `${profile}|${engraving}|${width}|${seed}`
+export function getRingParts(profile: 'knife' | 'band' | 'dome' | 'thin', engraving: Engraving, width: number, seed: number, thick = 1) {
+  const key = `${profile}|${engraving}|${width}|${seed}|${thick}`
   let r = ringCache.get(key)
   if (r) return r
   const h = 0.36 * width
-  const t = profile === 'knife' ? 0.1 : profile === 'band' ? 0.12 : profile === 'thin' ? 0.07 : 0.14
+  const t = (profile === 'knife' ? 0.1 : profile === 'band' ? 0.12 : profile === 'thin' ? 0.07 : 0.14) * thick
   const prof = ringProfile(profile, h, t)
   const geometry = latheFromProfile(prof.points, 192)
   const circ = Math.PI * 2 * (1 + t)
@@ -69,17 +71,23 @@ export function getRingParts(profile: 'knife' | 'band' | 'dome' | 'thin', engrav
 
 function buildRing(spec: Extract<Spec, { kind: 'ring' }>, root: THREE.Group) {
   const pose = new THREE.Group()
-  pose.rotation.set(-1.08, 0, 0.32)
+  // lathe axis (Y) → Z: the ring stands upright facing the camera; the showcase camera adds the 3/4 angle
+  pose.rotation.set(Math.PI / 2, 0, 0.08)
   root.add(pose)
   if (spec.profile === 'double') {
+    // «Відлуння»: two slim bands that touch at one point and splay apart on the opposite side
     const p = getRingParts('dome', spec.engraving, spec.width * 0.48, spec.seed)
-    const gap = p.profileH * 0.5 + 0.035
-    const a = new THREE.Mesh(p.geometry, p.material)
-    a.position.y = gap
-    const b = new THREE.Mesh(p.geometry, p.material)
-    b.position.y = -gap
-    b.rotation.y = 1.3
-    pose.add(a, b)
+    const gap = p.profileH * 0.5 + 0.012
+    for (const sgn of [1, -1]) {
+      const hinge = new THREE.Group()
+      hinge.position.z = 1.05 // pivot on the rim where the bands are soldered together
+      hinge.rotation.x = sgn * 0.2
+      const m = new THREE.Mesh(p.geometry, p.material)
+      m.position.set(0, sgn * gap, -1.05)
+      if (sgn < 0) m.rotation.y = 1.3
+      hinge.add(m)
+      pose.add(hinge)
+    }
   } else if (spec.profile === 'signet') {
     const p = getRingParts('band', spec.engraving, spec.width, spec.seed)
     pose.add(new THREE.Mesh(p.geometry, p.material))
@@ -90,7 +98,41 @@ function buildRing(spec: Extract<Spec, { kind: 'ring' }>, root: THREE.Group) {
   } else {
     const p = getRingParts(spec.profile, spec.engraving, spec.width, spec.seed)
     pose.add(new THREE.Mesh(p.geometry, p.material))
+    // «Сузір'я»: a scatter of polished granules on the dome, readable even at card size
+    if (spec.engraving === 'stars') pose.add(scatterGranules(p.geometry, spec.seed))
   }
+}
+
+/** Tiny mirror beads sprinkled over the outward-facing surface of a lathe ring. */
+function scatterGranules(geo: THREE.BufferGeometry, seed: number, count = 46) {
+  const rnd = mulberry32(seed * 7 + 3)
+  const pos = geo.getAttribute('position')
+  const nor = geo.getAttribute('normal')
+  const outer: number[] = []
+  for (let i = 0; i < pos.count; i++) {
+    const nx = nor.getX(i), ny = nor.getY(i), nz = nor.getZ(i)
+    const rx = pos.getX(i), rz = pos.getZ(i)
+    const rl = Math.hypot(rx, rz) || 1
+    // outward-facing and away from the band edges
+    if ((nx * rx + nz * rz) / rl > 0.8 && Math.abs(ny) < 0.5) outer.push(i)
+  }
+  const bead = new THREE.SphereGeometry(1, 14, 10)
+  const mesh = new THREE.InstancedMesh(bead, getPlainSilver(), count)
+  const m = new THREE.Matrix4()
+  const q = new THREE.Quaternion()
+  const p = new THREE.Vector3()
+  const sc = new THREE.Vector3()
+  for (let k = 0; k < count; k++) {
+    const i = outer[Math.floor(rnd() * outer.length)]
+    p.set(pos.getX(i), pos.getY(i), pos.getZ(i))
+    const r = 0.022 + rnd() * 0.026
+    sc.setScalar(r)
+    m.compose(p, q, sc)
+    mesh.setMatrixAt(k, m)
+  }
+  mesh.instanceMatrix.needsUpdate = true
+  mesh.userData.noFit = true
+  return mesh
 }
 
 // ———————————————————————————————————————— chains
@@ -162,7 +204,7 @@ function necklaceCurve(rx = 0.95, rz = 0.72, drop = 1.05) {
 
 function buildChain(spec: Extract<Spec, { kind: 'chain' }>, root: THREE.Group) {
   const pose = new THREE.Group()
-  pose.rotation.set(0.42, 0, 0)
+  pose.rotation.set(0.85, 0, 0.06) // the necklace loop leans toward the camera so it opens up into a readable shape
   root.add(pose)
   const k = spec.thickness
   const curve = necklaceCurve()
@@ -343,7 +385,7 @@ function buildEarring(spec: Extract<Spec, { kind: 'earring' }>, root: THREE.Grou
 
 function buildBracelet(spec: Extract<Spec, { kind: 'bracelet' }>, root: THREE.Group) {
   const pose = new THREE.Group()
-  pose.rotation.set(0.62, 0.3, 0.12)
+  pose.rotation.set(1.15, 0.25, 0.1) // stands on its edge, leaning back: the wave and the gap both read
   root.add(pose)
   const polish = getPlainSilver()
   if (spec.style === 'cuff') {
@@ -353,7 +395,8 @@ function buildBracelet(spec: Extract<Spec, { kind: 'bracelet' }>, root: THREE.Gr
     const turns = 7
     const geo = sweepGeometry(new FnCurve((t, target) => {
       const th = gap / 2 + (Math.PI * 2 - gap) * t
-      return target.set(rx * Math.sin(th), 0, rz * Math.cos(th))
+      // «Приплив»: the band rises and falls like a swell around the wrist
+      return target.set(rx * Math.sin(th), 0.16 * Math.sin(2 * th + 0.6), rz * Math.cos(th))
     }), 420, 36, false, (t, phi) => {
       const taper = 0.86 + 0.14 * Math.sin(Math.PI * t)
       const lobes = 1 + 0.2 * Math.cos(3 * (phi + t * turns * Math.PI * 2))
@@ -364,7 +407,7 @@ function buildBracelet(spec: Extract<Spec, { kind: 'bracelet' }>, root: THREE.Gr
     const ball = new THREE.SphereGeometry(0.1, 40, 28)
     for (const th of [gap / 2, Math.PI * 2 - gap / 2]) {
       const b = new THREE.Mesh(ball, polish)
-      b.position.set(rx * Math.sin(th), 0, rz * Math.cos(th))
+      b.position.set(rx * Math.sin(th), 0.16 * Math.sin(2 * th + 0.6), rz * Math.cos(th))
       pose.add(b)
     }
   } else {
@@ -461,17 +504,28 @@ export function computeFit(root: THREE.Object3D): Fit {
   const center = box.getCenter(new THREE.Vector3())
   let radiusXZ = 0
   let halfH = 0
+  let radius = 0
   forEachVertex(root, (v) => {
     radiusXZ = Math.max(radiusXZ, Math.hypot(v.x - center.x, v.z - center.z))
     halfH = Math.max(halfH, Math.abs(v.y - center.y))
+    radius = Math.max(radius, v.distanceTo(center))
   })
-  return { center, radiusXZ, halfH }
+  return { center, radiusXZ, halfH, radius }
 }
 
-/** Distance for a perspective camera (vertical fov in degrees) to fit a spinning object into a viewport. */
-export function fitDistance(fit: Fit, fov: number, aspect: number, margin = 1.12) {
+/** 3/4 showcase camera elevation (radians): enough to read thickness and the inside of a ring. */
+export const SHOWCASE_ELEVATION = THREE.MathUtils.degToRad(30)
+
+/** Per-kind elevation: flat-fronted pendants/earrings are shot a little lower so their face stays readable. */
+export function showcaseElevation(kind: ModelSpec['kind']) {
+  return THREE.MathUtils.degToRad(kind === 'pendant' || kind === 'earring' ? 22 : kind === 'chain' ? 27 : 30)
+}
+
+/**
+ * Camera distance so that the object's bounding sphere spans `fill` of the smaller viewport side.
+ * The sphere is conservative, so the visible piece itself ends up at roughly 0.65–0.8 of the frame.
+ */
+export function frameDistance(fit: Fit, fov: number, aspect: number, fill = 0.92) {
   const tv = Math.tan(THREE.MathUtils.degToRad(fov) / 2)
-  const dV = (fit.halfH * margin) / tv + fit.radiusXZ * 0.5
-  const dH = (fit.radiusXZ * margin) / (tv * aspect) + fit.radiusXZ * 0.6
-  return Math.max(dV, dH)
+  return fit.radius / (fill * tv * Math.min(1, aspect || 1))
 }

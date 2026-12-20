@@ -38,35 +38,44 @@ const fragment = /* glsl */ `
     vec2 r = vec2(fbm(p + 2.6 * q + vec2(1.7, 9.2) + t * 0.06), fbm(p + 2.6 * q + vec2(8.3, 2.8) - t * 0.03));
     return fbm(p + 2.2 * r);
   }
-  vec3 env(vec3 R) {
-    vec3 c = vec3(0.018, 0.018, 0.022);
-    c += vec3(0.11, 0.115, 0.13) * smoothstep(-0.2, 0.9, R.y);                       // sky dome
-    c += vec3(0.85, 0.9, 1.0) * exp(-pow((R.x + 0.45) / 0.07, 2.0)) * smoothstep(-0.4, 0.6, R.y); // key strip
-    c += vec3(0.55, 0.6, 0.68) * exp(-pow((R.x - 0.62) / 0.04, 2.0));               // rim strip
-    c += vec3(0.75, 0.83, 1.0) * pow(max(dot(R, normalize(vec3(-0.35, 0.55, 0.75))), 0.0), 90.0) * 2.2; // moon
-    c += vec3(0.91, 0.70, 0.48) * pow(max(dot(R, normalize(vec3(0.7, -0.35, 0.6))), 0.0), 24.0) * 0.12; // candle
+  // bright studio reflected by liquid silver: lit dome, three softboxes, a moon spot and a faint candle
+  vec3 env(vec3 R, float t) {
+    vec3 c = mix(vec3(0.36, 0.38, 0.43), vec3(0.86, 0.89, 0.95), smoothstep(-0.7, 0.8, R.y)); // silver body, never black
+    c += vec3(1.35, 1.4, 1.5) * exp(-pow((R.x + 0.42 + 0.05 * sin(t * 0.3)) / 0.12, 2.0)) * smoothstep(-0.5, 0.5, R.y); // key softbox
+    c += vec3(1.0, 1.05, 1.15) * exp(-pow((R.x - 0.55) / 0.06, 2.0));                // tall strip, right
+    c += vec3(0.9, 0.95, 1.05) * exp(-pow((R.y - 0.72) / 0.1, 2.0));                 // overhead box
+    c += vec3(0.85, 0.92, 1.1) * pow(max(dot(R, normalize(vec3(-0.35, 0.55, 0.75))), 0.0), 60.0) * 3.0; // moon spot
+    c += vec3(0.91, 0.70, 0.48) * pow(max(dot(R, normalize(vec3(0.7, -0.35, 0.6))), 0.0), 18.0) * 0.35; // candle glint
     return c;
   }
   void main() {
     float aspect = uRes.x / max(uRes.y, 1.0);
-    vec2 p = (vUv - 0.5) * vec2(aspect, 1.0) * 1.25;
+    // scale by the short side so a tall phone screen gets the same crisp ripple density as a desktop
+    float k = 1.25 / min(aspect, 1.0);
+    vec2 p = (vUv - 0.5) * vec2(aspect, 1.0) * k;
     float t = uTime;
-    vec2 m = (uMouse - 0.5) * vec2(aspect, 1.0) * 1.25;
+    vec2 m = (uMouse - 0.5) * vec2(aspect, 1.0) * k;
     float md = length(p - m);
     float h = heightAt(p * 0.9, t);
-    h += 0.12 * exp(-md * md * 3.0);                            // the cursor warms a soft swell
-    vec2 grad = vec2(dFdx(h), dFdy(h)) * uRes.y * 0.11;
+    h += 0.14 * exp(-md * md * 3.0);                            // the cursor warms a soft swell
+    vec2 grad = vec2(dFdx(h), dFdy(h)) * min(uRes.x, uRes.y) * 0.09;
     vec3 n = normalize(vec3(-grad, 1.0));
     vec3 R = reflect(vec3(0.0, 0.0, -1.0), n);
     R.z = -R.z;
-    vec3 col = env(R) * vec3(0.95, 0.97, 1.0);
+    vec3 col = env(R, t);
+    // liquid-metal body: troughs fall into graphite, crests flare toward white
+    col *= 0.72 + 0.6 * smoothstep(0.2, 0.8, h);
+    // thin-film shimmer on the slopes: a cool moon / warm candle play of colour, very restrained
+    float slope = clamp(length(grad) * 0.6, 0.0, 1.0);
+    col += slope * 0.12 * (0.5 + 0.5 * cos(6.2831 * (h * 1.7 + vec3(0.0, 0.08, 0.18)) + t * 0.2));
     float fres = pow(1.0 - n.z, 2.0);
-    col += fres * vec3(0.12, 0.13, 0.15);
-    col *= 0.75 + 0.5 * h;
-    float vig = smoothstep(1.25, 0.25, length((vUv - 0.5) * vec2(aspect * 0.8, 1.0)));
-    col *= 0.35 + 0.65 * vig;
-    // soft top/bottom edges: the block dissolves into the page instead of ending on a hard line
-    float edge = smoothstep(0.0, 0.2, vUv.y) * smoothstep(0.0, 0.2, 1.0 - vUv.y);
+    col += fres * vec3(0.25, 0.27, 0.32);
+    // quieter zone under the headline (bottom-left) so the type stays readable
+    float txt = smoothstep(0.75, 0.0, length((vUv - vec2(0.3, 0.18)) * vec2(1.2, 1.6)));
+    col *= 1.0 - 0.38 * txt;
+    col = 1.12 * col / (1.0 + 0.28 * col);                              // soft shoulder, keeps the flares crisp
+    // thin dissolve at the very top/bottom so the block meets the page without a hard line
+    float edge = smoothstep(0.0, 0.2, vUv.y) * smoothstep(0.0, 0.09, 1.0 - vUv.y);
     gl_FragColor = vec4(col, edge);
   }
 `
@@ -76,7 +85,7 @@ function Molten({ el }: { el: RefObject<HTMLElement | null> }) {
     const low = isMobile()
     return new THREE.ShaderMaterial({
       uniforms: { uTime: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uMouse: { value: new THREE.Vector2(0.5, 0.5) } },
-      defines: { OCTAVES: low ? 3 : 5 },
+      defines: { OCTAVES: low ? 4 : 5 },
       vertexShader: vertex,
       fragmentShader: fragment,
       depthTest: false,

@@ -34,8 +34,9 @@
 .stage {
   position: sticky;
   top: calc(var(--header-h) + var(--s-3));
-  height: calc(100vh - var(--header-h) - var(--s-6));
-  min-height: 520px;
+  /* the whole viewer (with its angle buttons) fits on one screen under the back link */
+  height: calc(100vh - var(--header-h) - 6.5rem);
+  min-height: 500px;
 }
 .frame {
   position: absolute;
