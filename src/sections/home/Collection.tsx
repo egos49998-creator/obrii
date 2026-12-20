@@ -71,7 +71,7 @@ export function Collection() {
             data-cursor={t('common.cursor.view')}
             style={{ '--i': i } as CSSProperties}
           >
-            <TransitionLink to={`/product/${p.id}`} className={s.link} aria-label={`${pick(p.name)} — ${formatPrice(p.price, lang)}`}>
+            <TransitionLink to={`/product/${p.id}`} className={s.link}>
               <span className={s.num} aria-hidden="true">{p.num}</span>
               <div className={s.frame}>
                 <span className={s.frameGlow} aria-hidden="true" />

@@ -58,13 +58,35 @@ export function Exploded() {
       stage.current?.setAttribute('data-attached', '')
     }
     const w = labelsRef.current?.clientWidth ?? 0
+    // anchors on the right half get their copy to the right (and vice versa), so text never covers the ring
+    const sides = pts.map((pt) => (pt.x >= w * 0.5 ? 'right' : 'left'))
+    // every copy on one side shares a column (aligned, clear of the widest part) ...
+    const minLead = Math.min(224, Math.max(72, w * 0.15))
+    const rightCol = Math.max(-Infinity, ...pts.filter((_, i) => sides[i] === 'right').map((p) => p.x)) + minLead
+    const leftCol = Math.min(Infinity, ...pts.filter((_, i) => sides[i] === 'left').map((p) => p.x)) - minLead
+    // ... and copies keep a minimum vertical distance, so neighbours never overlap while the ring is opening
+    const dy = new Array<number>(pts.length).fill(0)
+    for (const side of ['left', 'right'] as const) {
+      let prev = -Infinity
+      pts
+        .map((pt, i) => ({ y: pt.y, i }))
+        .filter(({ i }) => sides[i] === side)
+        .sort((a, b) => a.y - b.y)
+        .forEach(({ y, i }) => {
+          const h = labelRefs.current[i]?.querySelector<HTMLElement>('[data-copy]')?.offsetHeight ?? 110
+          const top = Math.max(y, prev + h * 0.5 + 18)
+          dy[i] = top - y
+          prev = top + h * 0.5
+        })
+    }
     pts.forEach((pt, i) => {
       const lab = labelRefs.current[i]
       if (!lab) return
       lab.style.transform = `translate3d(${pt.x.toFixed(1)}px, ${pt.y.toFixed(1)}px, 0)`
-      // anchors on the right half get their copy to the right (and vice versa), so text never covers the ring
-      const side = pt.x >= w * 0.5 ? 'right' : 'left'
-      if (lab.dataset.side !== side) lab.dataset.side = side
+      const lead = sides[i] === 'right' ? rightCol - pt.x : pt.x - leftCol
+      lab.style.setProperty('--lead', `${lead.toFixed(1)}px`)
+      lab.style.setProperty('--dy', `${dy[i].toFixed(1)}px`)
+      if (lab.dataset.side !== sides[i]) lab.dataset.side = sides[i]
     })
   }, [isMobile])
 
@@ -95,7 +117,7 @@ export function Exploded() {
               <div key={k} ref={(n) => { labelRefs.current[i] = n }} className={s.label} data-side={i % 2 ? 'right' : 'left'} style={{ '--i': i } as CSSProperties}>
                 <span className={s.dot} aria-hidden="true" />
                 <span className={s.leader} aria-hidden="true" />
-                <div className={s.copy}>
+                <div className={s.copy} data-copy>
                   <p className={s.labelNum}>{`0${i + 1}`}</p>
                   <h3 className={s.labelTitle}>{t(`home.exploded.parts.${k}.t`)}</h3>
                   <p className={s.labelText}>{t(`home.exploded.parts.${k}.d`)}</p>

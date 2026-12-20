@@ -190,6 +190,7 @@
   transition: background-color var(--d-base) var(--e-out), box-shadow var(--d-slow) var(--e-out);
 }
 .add:hover { background: var(--c-silver-100); box-shadow: 0 0 48px var(--c-candle-dim); }
+.add > span { white-space: nowrap; }
 .addSum { color: inherit; font-weight: 500; letter-spacing: 0.04em; opacity: 0.75; }
 .toastSlot { min-height: 28px; }
 .toast {
@@ -316,6 +317,7 @@
   .name { font-size: clamp(3.6rem, 17vw, 5.5rem); }
   .buy { position: relative; }
   .addWrap { min-width: 0; }
+  .add { padding: 0 var(--s-4); gap: var(--s-3); letter-spacing: 0.1em; font-size: 0.8125rem; }
   .specs div { grid-template-columns: 1fr; gap: 2px; }
   .photo { aspect-ratio: 4 / 5; margin-top: var(--s-7); }
   .pager { margin-top: var(--s-7); }

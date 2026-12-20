@@ -52,7 +52,12 @@ export const useCart = create<CartState>()(
       // drop items whose product no longer exists
       merge: (persisted, current) => {
         const p = persisted as Partial<CartState> | undefined
-        return { ...current, items: (p?.items ?? []).filter((i) => !!getProduct(i.id)) }
+        // also normalise hand-edited / older entries (missing key, odd qty) so the drawer never renders unkeyed lines
+        const items = (Array.isArray(p?.items) ? p.items : [])
+          .filter((i) => i && !!getProduct(i.id))
+          .map((i) => ({ ...i, key: `${i.id}|${i.size ?? ''}`, qty: Math.max(1, Math.min(MAX_QTY, Math.round(Number(i.qty) || 1))) }))
+          .filter((i, idx, all) => all.findIndex((j) => j.key === i.key) === idx)
+        return { ...current, items }
       },
     },
   ),

@@ -185,6 +185,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--s-4);
   padding: 0 var(--s-5);
   border-radius: 999px;
   background: var(--c-candle);
@@ -290,6 +291,9 @@
   .summary { position: static; order: -1; }
 }
 @media (max-width: 820px) {
+  .below { flex-direction: column; gap: var(--s-1); }
+  .below > span:empty { display: none; }
+  .hint { white-space: normal; }
   .page { padding-top: calc(var(--header-h) + var(--s-5)); padding-bottom: var(--s-8); }
   .hero { margin-bottom: var(--s-6); }
   .title { font-size: clamp(3.6rem, 18vw, 6rem); }

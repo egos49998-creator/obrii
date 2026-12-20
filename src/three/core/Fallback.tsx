@@ -1,12 +1,13 @@
 // Static, WebGL-free stand-in: an SVG ring in a silver gradient under a soft moon glow.
-import { useId, type CSSProperties } from 'react'
+import { useId, type CSSProperties, type ReactNode } from 'react'
 import s from '../three.module.css'
 
-export function Fallback({ className, style, label }: { className?: string; style?: CSSProperties; label?: string }) {
+/** `children`: optional piece-specific line art drawn instead of the generic ring. */
+export function Fallback({ className, style, label, children }: { className?: string; style?: CSSProperties; label?: string; children?: ReactNode }) {
   const id = useId().replace(/:/g, '')
   return (
     <div className={[s.fallback, className].filter(Boolean).join(' ')} style={style} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
-      <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+      {children ?? <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <radialGradient id={`${id}g`} cx="50%" cy="45%" r="50%">
             <stop offset="0%" style={{ stopColor: 'var(--c-moon)', stopOpacity: 0.28 }} />
@@ -41,7 +42,7 @@ export function Fallback({ className, style, label }: { className?: string; styl
           <path d="M0 -14 L1.4 -1.4 L14 0 L1.4 1.4 L0 14 L-1.4 1.4 L-14 0 L-1.4 -1.4 Z" opacity="0.9" />
           <circle r="2.4" />
         </g>
-      </svg>
+      </svg>}
     </div>
   )
 }

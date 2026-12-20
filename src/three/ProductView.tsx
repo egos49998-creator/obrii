@@ -8,6 +8,7 @@ import type * as THREE from 'three'
 import type { Product } from '../data/products'
 import { useT } from '../i18n'
 import { hasWebGL, prefersReducedMotion } from '../lib/device'
+import { Silhouette } from '../shop/Silhouette'
 import { Fallback } from './core/Fallback'
 import { Stage } from './core/Stage'
 import { cx } from './core/cx'
@@ -86,7 +87,7 @@ export function ProductView({ product, interaction = 'hover', className, style }
     }
   }, [interaction, webgl])
 
-  if (!webgl) return <Fallback className={className} style={style} label={pick(product.name)} />
+  if (!webgl) return <Fallback className={className} style={style} label={pick(product.name)}><Silhouette product={product} /></Fallback>
 
   return (
     <View

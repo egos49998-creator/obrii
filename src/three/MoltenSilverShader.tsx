@@ -65,7 +65,9 @@ const fragment = /* glsl */ `
     col *= 0.75 + 0.5 * h;
     float vig = smoothstep(1.25, 0.25, length((vUv - 0.5) * vec2(aspect * 0.8, 1.0)));
     col *= 0.35 + 0.65 * vig;
-    gl_FragColor = vec4(col, 1.0);
+    // soft top/bottom edges: the block dissolves into the page instead of ending on a hard line
+    float edge = smoothstep(0.0, 0.2, vUv.y) * smoothstep(0.0, 0.2, 1.0 - vUv.y);
+    gl_FragColor = vec4(col, edge);
   }
 `
 
@@ -79,6 +81,7 @@ function Molten({ el }: { el: RefObject<HTMLElement | null> }) {
       fragmentShader: fragment,
       depthTest: false,
       depthWrite: false,
+      transparent: true,
       toneMapped: false,
     })
   }, [])
@@ -115,7 +118,7 @@ export function MoltenSilverShader({ className }: { className?: string }) {
   const ref = useRef<HTMLElement>(null)
   if (!hasWebGL()) return <div className={cx(s.fill, s.molten, className)} />
   return (
-    <View ref={ref as RefObject<HTMLElement>} className={cx(s.fill, s.molten, className)} index={1} aria-hidden>
+    <View ref={ref as RefObject<HTMLElement>} className={cx(s.fill, className)} index={1} aria-hidden>
       <Molten el={ref} />
     </View>
   )

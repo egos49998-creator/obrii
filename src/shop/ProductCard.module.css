@@ -102,11 +102,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--s-3);
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-3);
   padding-top: var(--s-3);
   border-top: 1px solid var(--c-line);
 }
-.price { font-size: var(--t-body); }
+.price { font-size: var(--t-body); white-space: nowrap; }
 .add {
   display: inline-flex;
   align-items: center;
@@ -120,6 +121,7 @@
   letter-spacing: 0.24em;
   text-transform: uppercase;
   font-weight: 500;
+  white-space: nowrap;
   transition: background-color var(--d-base) var(--e-out), color var(--d-base) var(--e-out), border-color var(--d-base);
 }
 .add:hover { background: var(--c-candle); color: var(--c-night); border-color: var(--c-candle); }

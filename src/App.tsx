@@ -1,5 +1,5 @@
-import { lazy, Suspense, useCallback } from 'react'
-import { BrowserRouter, Route, Routes } from 'react-router'
+import { lazy, Suspense, useCallback, useEffect } from 'react'
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router'
 import { useHtmlLang, useT } from './i18n'
 import { useApp } from './lib/appStore'
 import { SharedCanvas } from './three/SharedCanvas'
@@ -12,6 +12,7 @@ import { Header } from './components/Header'
 import { Footer } from './components/Footer'
 import { CartDrawer } from './shop/CartDrawer'
 import Home from './pages/Home'
+import { getProduct } from './data/products'
 
 const Catalog = lazy(() => import('./pages/Catalog'))
 const Product = lazy(() => import('./pages/Product'))
@@ -19,8 +20,26 @@ const Checkout = lazy(() => import('./pages/Checkout'))
 const Thanks = lazy(() => import('./pages/Thanks'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
+/** Per-route, per-language document title (tabs, history, shares). */
+function useDocumentTitle() {
+  const { t, pick, lang } = useT()
+  const { pathname } = useLocation()
+  useEffect(() => {
+    const brand = t('common.brand')
+    const seg = pathname.split('/').filter(Boolean)
+    let page = ''
+    if (seg[0] === 'catalog') page = t('common.nav.catalog')
+    else if (seg[0] === 'product') { const p = getProduct(seg[1] ?? ''); page = p ? pick(p.name) : t('shop.product.notFoundEyebrow') }
+    else if (seg[0] === 'checkout') page = t('shop.checkout.eyebrow')
+    else if (seg[0] === 'thanks') page = t('shop.thanks.eyebrow')
+    else if (seg.length) page = t('home.notFound.eyebrow')
+    document.title = page ? `${page} — ${brand}` : `${brand} — ${t('common.slogan').toLowerCase()}`
+  }, [pathname, lang, t, pick])
+}
+
 function Shell() {
   useHtmlLang()
+  useDocumentTitle()
   const { t } = useT()
   const loaded = useApp((s) => s.loaded)
   const setLoaded = useApp((s) => s.setLoaded)

@@ -123,6 +123,12 @@ export function SplitReveal({
         l.classList.add(s.line)
         l.setAttribute('aria-hidden', 'true')
       }
+      // the split pieces are hidden from assistive tech; one visually-hidden copy keeps the text readable
+      // (aria-label is not allowed on generic elements like span/p)
+      const sr = document.createElement('span')
+      sr.className = 'sr-only'
+      sr.textContent = text
+      el.appendChild(sr)
       if (type === 'lines') {
         // wrap each line's content in an inner span that moves inside the mask
         pieces = (split.lines ?? []).map((l) => {
@@ -209,7 +215,6 @@ export function SplitReveal({
       ref={ref}
       className={cx(s.split, className)}
       style={style}
-      aria-label={text}
       data-played={played ? '' : undefined}
     >
       {text}

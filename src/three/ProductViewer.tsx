@@ -7,6 +7,7 @@ import * as THREE from 'three'
 import type { Product } from '../data/products'
 import { useT } from '../i18n'
 import { hasWebGL, prefersReducedMotion } from '../lib/device'
+import { Silhouette } from '../shop/Silhouette'
 import { Fallback } from './core/Fallback'
 import { Stage } from './core/Stage'
 import { cx } from './core/cx'
@@ -102,7 +103,7 @@ export function ProductViewer({ product, className }: ProductViewerProps) {
   const cmd = useRef<Cmd>({ dir: null, resetZoom: false })
   const webgl = hasWebGL()
 
-  if (!webgl) return <Fallback className={cx(s.viewer, className)} label={pick(product.name)} />
+  if (!webgl) return <Fallback className={cx(s.viewer, className)} label={pick(product.name)}><Silhouette product={product} /></Fallback>
 
   const go = (a: Angle) => {
     setActive(a)

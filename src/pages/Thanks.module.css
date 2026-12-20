@@ -55,7 +55,7 @@
   letter-spacing: 0.08em;
   font-feature-settings: 'lnum' 1, 'tnum' 1;
 }
-.text { max-width: 44ch; color: var(--c-silver-300); font-size: var(--t-body); }
+.text { max-width: 44ch; color: var(--c-silver-300); font-size: var(--t-body); text-shadow: 0 0 6px var(--c-night), 0 0 18px var(--c-night); }
 .demo {
   max-width: 48ch;
   font-size: var(--t-small);
@@ -63,6 +63,8 @@
   padding: var(--s-2) var(--s-4);
   border: 1px dashed var(--c-line-strong);
   border-radius: 999px;
+  /* the particle ring passes behind: a quiet night fill keeps the small print legible */
+  background: color-mix(in srgb, var(--c-night) 82%, transparent);
 }
 .links { display: flex; align-items: center; gap: var(--s-5); margin-top: var(--s-3); flex-wrap: wrap; justify-content: center; }
 .primary {
