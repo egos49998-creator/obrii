@@ -114,6 +114,7 @@ export function ProductViewer({ product, className }: ProductViewerProps) {
       <View
         ref={setEl as unknown as RefObject<HTMLElement>}
         className={s.viewerBox}
+        index={2}
         data-cursor={t('common.cursor.drag')}
         data-lenis-prevent=""
         aria-label={`${pick(product.name)} — ${pick(L3.dragHint)}`}

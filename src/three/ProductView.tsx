@@ -32,6 +32,7 @@ function ProductScene({ product, hover, interaction }: { product: Product; hover
   const cam = useRef<THREE.PerspectiveCamera>(null)
   const st = useRef({ h: 0, turn: 0, angle: (product.model.seed % 7) * 0.6, reduced: prefersReducedMotion() })
   const animateGliders = useGliders(obj)
+  const sway = product.model.kind === 'pendant' || product.model.kind === 'earring'
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05)
@@ -43,7 +44,8 @@ function ProductScene({ product, hover, interaction }: { product: Product; hover
     v.h += (target - v.h) * (1 - Math.exp(-dt * 4.5))
     if (!v.reduced) v.angle += dt * (0.22 + v.h * 0.25)
     v.turn += (v.h * 0.9 - v.turn) * (1 - Math.exp(-dt * 3))
-    g.rotation.y = v.angle + v.turn
+    // pendants & earrings have a back side: they sway instead of turning a full circle
+    g.rotation.y = (sway ? Math.sin(v.angle * 1.4) * 0.55 : v.angle) + v.turn
     g.rotation.x = v.h * 0.12
     const d = fitDistance(tpl.fit, FOV, c.aspect || 1) * (1 - 0.16 * v.h)
     c.position.set(0, d * 0.04, d)
@@ -90,6 +92,7 @@ export function ProductView({ product, interaction = 'hover', className, style }
     <View
       ref={ref as RefObject<HTMLElement>}
       className={cx(s.box, className)}
+      index={2}
       style={style}
       aria-label={pick(product.name)}
     >

@@ -55,7 +55,7 @@ function buildScene() {
   // small moon disc high left-back
   panel(1.6, 1.6, [-3.5, 5, -5], MOON, 9, true)
   // faint candle, low right
-  panel(2.2, 1.4, [5, -1.8, 3.5], CANDLE, 1.6)
+  panel(2.2, 1.4, [5, -1.8, 3.5], CANDLE, 0.8)
   // floor bounce
   const floor = panel(14, 14, [0, -6, 0], new THREE.Color(0.16, 0.16, 0.18), 1)
   floor.rotation.set(-Math.PI / 2, 0, 0)

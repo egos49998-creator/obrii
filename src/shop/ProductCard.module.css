@@ -84,11 +84,10 @@
   color: var(--c-silver-500);
 }
 .name {
-  font-size: var(--t-h3);
+  font-size: clamp(1.8rem, 2.6vw, 2.8rem);
   line-height: 1;
   transition: color var(--d-base) var(--e-out), transform var(--d-slow) var(--e-out);
 }
-.name { font-size: clamp(1.8rem, 2.6vw, 2.8rem); }
 .card:hover .name { color: var(--c-moon); transform: translateX(6px); }
 .tagline {
   font-family: var(--f-serif);

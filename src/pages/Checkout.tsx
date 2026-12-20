@@ -20,7 +20,7 @@ function validateField(f: Field, v: string): boolean {
   const x = v.trim()
   switch (f) {
     case 'name': return x.length >= 2 && x.length <= 80 && /\p{L}.*\p{L}/u.test(x)
-    case 'phone': return UA_MOBILE.test(`+380${v}`)
+    case 'phone': return UA_MOBILE.test(`+380${phoneDigits(v)}`)
     case 'city': return x.length >= 2 && x.length <= 60
     case 'branch': return x.length >= 1 && x.length <= 80
     case 'comment': return x.length <= 500

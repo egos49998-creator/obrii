@@ -92,7 +92,7 @@ function RingParticlesScene({ mode }: { mode: 'hero' | 'thanks' }) {
 
   const liquid = useMemo(() => makeLiquid(parts.material), [parts])
   const swarm = useMemo(
-    () => createParticles(parts.geometry, mode === 'hero' ? (mobile ? 3500 : 9000) : mobile ? 2600 : 6000, mode === 'hero' ? 7 : 19),
+    () => createParticles(parts.geometry, mode === 'hero' ? (mobile ? 3500 : 9000) : mobile ? 2600 : 6000, mode === 'hero' ? 7 : 19, mode === 'hero' ? 34 : 46),
     [parts, mode, mobile],
   )
   const glints = useMemo(() => {
@@ -137,7 +137,7 @@ function RingParticlesScene({ mode }: { mode: 'hero' | 'thanks' }) {
       um.uProgress.value = Math.min(1, T / 2.7)
       um.uOpacity.value = v.t0 < 0 ? 0.25 : 1 - THREE.MathUtils.smoothstep(T, 2.5, 4.4)
       solidO = THREE.MathUtils.smoothstep(T, 2.2, 3.4)
-      liquid.uniforms.uAmp.value = reduced ? 0 : 0.055 * THREE.MathUtils.smoothstep(T, 1.9, 2.6) * (1 - THREE.MathUtils.smoothstep(T, 2.9, 5.4))
+      liquid.uniforms.uAmp.value = reduced ? 0 : 0.036 * THREE.MathUtils.smoothstep(T, 1.9, 2.6) * (1 - THREE.MathUtils.smoothstep(T, 2.9, 5.4))
       swarm.points.visible = !reduced && T < 4.5
     } else {
       um.uProgress.value = reduced ? 1 : Math.min(1, T / 3.2)
@@ -196,7 +196,7 @@ function RingCanvasBox({ className, mode }: { className?: string; mode: 'hero' |
   if (!hasWebGL()) return <Fallback className={className} />
   return (
     <div className={cx(s.wrap, className)}>
-      <View ref={ref as RefObject<HTMLElement>} className={s.fill} aria-hidden>
+      <View ref={ref as RefObject<HTMLElement>} className={s.fill} index={2} aria-hidden>
         <RingParticlesScene mode={mode} />
       </View>
       {mode === 'hero' && needsButton && (

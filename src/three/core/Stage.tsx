@@ -33,7 +33,7 @@ export function Stage({
     <>
       <PerspectiveCamera ref={cameraRef} makeDefault fov={fov} position={position} near={0.05} far={100} />
       <directionalLight color={MOON} intensity={2.4} position={[k.x * 10, k.y * 10, k.z * 10]} />
-      <pointLight color={CANDLE} intensity={14} position={[3.5, -1.2, -3]} />
+      <pointLight color={CANDLE} intensity={5} position={[3.5, -1.2, -3]} />
       {children}
     </>
   )

@@ -80,15 +80,15 @@ export function bakeSurface(o: BakeOpts): SurfaceMaps {
   if (o.engraving === 'horizon') {
     const vR = o.ridgeV ?? 0.25
     const yR = vR * o.lenV
-    const w = 0.0075
+    const w = 0.013
     for (let y = 0; y < H; y++) {
       const Y = (y + 0.5) * dy
       for (let x = 0; x < W; x++) {
         const X = x * dx
-        const c = yR + 0.0035 * Math.sin((X / o.lenU) * Math.PI * 2 * 3 + o.seed) + w * 1.6
+        const c = yR + 0.0035 * Math.sin((X / o.lenU) * Math.PI * 2 * 3 + o.seed) + 0.085
         const d = (Y - c) / w
         const g = Math.exp(-d * d * 1.4)
-        if (g > 0.003) addAt(x, y, -0.006 * g, g)
+        if (g > 0.003) addAt(x, y, -0.009 * g, Math.min(1, g * 1.3))
       }
     }
   } else if (o.engraving === 'hammered') {
@@ -163,11 +163,11 @@ export function bakeSurface(o: BakeOpts): SurfaceMaps {
           if (s > 0) addAt(x0 + i, y0 + j, -depth * s * (1 - (r / lim) * 0.4), s)
         }
     }
-    const n = Math.round((o.lenU / 7) * 46)
+    const n = Math.round((o.lenU / 7) * 90)
     for (let k = 0; k < n; k++) {
       const big = rnd() < 0.28
       const cy = (yMin + (yMax - yMin) * (0.1 + 0.8 * rnd())) * dy
-      stamp(rnd() * o.lenU, cy, big ? 0.05 + rnd() * 0.025 : 0.02 + rnd() * 0.015, big ? (rnd() < 0.5 ? 4 : 5) : 4, 0.006)
+      stamp(rnd() * o.lenU, cy, big ? 0.065 + rnd() * 0.03 : 0.026 + rnd() * 0.016, big ? (rnd() < 0.5 ? 4 : 5) : 4, 0.006)
     }
     for (let k = 0; k < n * 2.2; k++) {
       const cy = (yMin + (yMax - yMin) * rnd()) * dy

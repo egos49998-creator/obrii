@@ -19,6 +19,7 @@ export function Exploded() {
   const labelRefs = useRef<(HTMLDivElement | null)[]>([])
   const barRef = useRef<HTMLSpanElement>(null)
   const attached = useRef(false)
+  const labelsRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const el = root.current
@@ -56,9 +57,14 @@ export function Exploded() {
       attached.current = true
       stage.current?.setAttribute('data-attached', '')
     }
+    const w = labelsRef.current?.clientWidth ?? 0
     pts.forEach((pt, i) => {
       const lab = labelRefs.current[i]
-      if (lab) lab.style.transform = `translate3d(${pt.x.toFixed(1)}px, ${pt.y.toFixed(1)}px, 0)`
+      if (!lab) return
+      lab.style.transform = `translate3d(${pt.x.toFixed(1)}px, ${pt.y.toFixed(1)}px, 0)`
+      // anchors on the right half get their copy to the right (and vice versa), so text never covers the ring
+      const side = pt.x >= w * 0.5 ? 'right' : 'left'
+      if (lab.dataset.side !== side) lab.dataset.side = side
     })
   }, [isMobile])
 
@@ -84,7 +90,7 @@ export function Exploded() {
 
         <div className={s.ringBox}>
           <ExplodedRing progressRef={progressRef} onPartsProjected={onParts} className={s.ring} />
-          <div className={s.labels}>
+          <div ref={labelsRef} className={s.labels}>
             {PARTS.map((k, i) => (
               <div key={k} ref={(n) => { labelRefs.current[i] = n }} className={s.label} data-side={i % 2 ? 'right' : 'left'} style={{ '--i': i } as CSSProperties}>
                 <span className={s.dot} aria-hidden="true" />

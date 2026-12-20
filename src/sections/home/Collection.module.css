@@ -171,7 +171,7 @@
   .slide:nth-of-type(even) { margin-top: var(--s-6); }
   .frame { height: auto; width: 72vw; }
   .meta { max-width: 72vw; }
-  .num { font-size: 7.5rem; top: -0.1em; left: -0.18em; }
+  .num { font-size: 7.5rem; top: -0.1em; left: 0; }
   .end { padding: var(--s-7) 12vw 0 0; align-self: center; }
   .all { width: 64vw; }
   .progress { bottom: var(--s-4); }

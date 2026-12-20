@@ -95,7 +95,7 @@
   display: grid;
   place-items: center;
 }
-.sil { width: 78%; height: auto; }
+.sil { width: 100%; height: auto; }
 .thumbNum {
   position: absolute;
   left: 6px;
@@ -139,7 +139,7 @@
   transition: transform var(--d-slow) var(--e-out);
 }
 .totalRow { display: flex; align-items: baseline; justify-content: space-between; }
-.total { font-family: var(--f-serif); font-size: var(--t-h3); }
+.total { font-variant-numeric: lining-nums tabular-nums; font-family: var(--f-serif); font-size: var(--t-h3); }
 .cta {
   display: flex;
   align-items: center;

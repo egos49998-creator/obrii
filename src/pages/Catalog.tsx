@@ -117,7 +117,7 @@ export default function Catalog() {
         </div>
       </header>
 
-      <Reveal className={s.filters} direction="up">
+      <Reveal className={s.filters} innerClassName={s.filtersInner} direction="up" scale={1} duration={1.1}>
         <div className={s.cats} role="group" aria-label={t('shop.catalog.category')}>
           {(['all', ...CATEGORIES] as const).map((c) => (
             <button

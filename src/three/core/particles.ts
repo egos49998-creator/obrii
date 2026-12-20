@@ -39,7 +39,7 @@ const vertex = /* glsl */ `
     float rim = pow(1.0 - abs(dot(n, V)), 3.0);
     vLit = mix(0.55, 0.18 + 0.6 * diff + 1.3 * spec + 0.5 * rim, e);
     float tw = 0.6 + 0.4 * sin(uTime * (1.6 + aRand.w * 3.0) + aRand.z * 6.0);
-    vAlpha = uOpacity * tw * mix(0.45, 1.0, e);
+    vAlpha = uOpacity * tw * mix(0.7, 1.0, e);
     gl_Position = projectionMatrix * mv;
     gl_PointSize = uSize * aRand.y * uPixelRatio / -mv.z * mix(1.5, 1.0, e);
   }
@@ -57,7 +57,7 @@ const fragment = /* glsl */ `
   }
 `
 
-export function createParticles(geometry: THREE.BufferGeometry, count: number, seed = 7, spread = 1) {
+export function createParticles(geometry: THREE.BufferGeometry, count: number, seed = 7, size = 34, spread = 1) {
   const sampler = new MeshSurfaceSampler(new THREE.Mesh(geometry)).build()
   const rnd = mulberry32(seed)
   const pos = new Float32Array(count * 3)
@@ -91,7 +91,7 @@ export function createParticles(geometry: THREE.BufferGeometry, count: number, s
       uProgress: { value: 0 },
       uOpacity: { value: 0 },
       uBreath: { value: 0 },
-      uSize: { value: 34 },
+      uSize: { value: size },
       uLight: { value: KEY_DIR.clone() },
     },
     vertexShader: vertex,

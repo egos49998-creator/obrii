@@ -61,10 +61,8 @@
 }
 
 /* ---------- filters ---------- */
+.filtersInner { display: flex; flex-direction: column; gap: var(--s-5); }
 .filters {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-5);
   padding: var(--s-5) 0 var(--s-5);
   border-top: 1px solid var(--c-line);
   border-bottom: 1px solid var(--c-line);
@@ -98,7 +96,7 @@
 .chip:hover { color: var(--c-silver-300); }
 .chipOn { color: var(--c-silver-100); font-style: italic; }
 .chipOn::after { transform: scaleX(1); transform-origin: 0 50%; }
-.chipCount {
+.chipCount { font-variant-numeric: lining-nums tabular-nums;
   font-family: var(--f-sans);
   font-size: 0.65rem;
   letter-spacing: 0.08em;
@@ -201,7 +199,8 @@
   .titleB { padding-left: 10vw; }
   .heroMeta { grid-column: 1 / -1; margin-top: 0; grid-template-columns: 1fr; gap: var(--s-4); }
   .count { flex-direction: row; align-items: baseline; gap: var(--s-3); }
-  .filters { margin-bottom: var(--s-6); gap: var(--s-4); }
+  .filters { margin-bottom: var(--s-6); }
+  .filtersInner { gap: var(--s-4); }
   .cats {
     flex-wrap: nowrap;
     overflow-x: auto;

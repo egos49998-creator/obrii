@@ -86,7 +86,7 @@ export function ringProfile(kind: 'knife' | 'band' | 'dome' | 'thin', h: number,
   let start = 0
   let best = Infinity
   soft.forEach((p, i) => {
-    const d = (p.y + hh) ** 2 * 4 - p.x
+    const d = (p.y + hh) ** 2 * 400 - p.x
     if (d < best) {
       best = d
       start = i
@@ -173,7 +173,7 @@ export function sweepGeometry(
   const uv: number[] = []
   const idx: number[] = []
   const P = new THREE.Vector3()
-  const rows = closed ? tubular : tubular + 1
+  const rows = tubular
   for (let i = 0; i <= tubular; i++) {
     const t = i / tubular
     curve.getPointAt(t, P)

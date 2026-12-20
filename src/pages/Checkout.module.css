@@ -55,6 +55,7 @@
 .opt { font-style: normal; letter-spacing: 0.12em; text-transform: none; color: var(--c-silver-700); margin-left: var(--s-2); }
 .input {
   width: 100%;
+  font-variant-numeric: lining-nums;
   background: transparent;
   border: 0;
   border-bottom: 1px solid var(--c-line-strong);
@@ -82,6 +83,7 @@
 
 .phone { display: flex; align-items: baseline; gap: var(--s-3); }
 .prefix {
+  font-variant-numeric: lining-nums tabular-nums;
   font-family: var(--f-serif);
   font-size: 1.6rem;
   color: var(--c-silver-500);
@@ -241,7 +243,7 @@
 .totals dd { margin: 0; color: var(--c-silver-300); }
 .grand { padding-top: var(--s-3); margin-top: var(--s-2); border-top: 1px solid var(--c-line); align-items: baseline; }
 .grand dt { font-size: var(--t-micro); letter-spacing: 0.28em; text-transform: uppercase; }
-.grand dd { font-family: var(--f-serif); font-size: var(--t-h3); }
+.grand dd { font-variant-numeric: lining-nums tabular-nums; font-family: var(--f-serif); font-size: var(--t-h3); }
 .edit {
   margin-top: var(--s-4);
   font-size: var(--t-micro);

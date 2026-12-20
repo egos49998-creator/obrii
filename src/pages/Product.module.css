@@ -20,7 +20,7 @@
   transition: color var(--d-fast), gap var(--d-base) var(--e-out);
 }
 .back:hover { color: var(--c-silver-100); gap: var(--s-3); }
-.counter { font-family: var(--f-serif); font-size: 1.25rem; }
+.counter { font-family: var(--f-serif); font-size: 1.25rem; font-variant-numeric: lining-nums; }
 .counterNow { color: var(--c-silver-100); }
 .counterOf { color: var(--c-silver-700); }
 
@@ -124,7 +124,7 @@
   color: var(--c-silver-300);
   max-width: 24ch;
 }
-.price {
+.price { font-variant-numeric: lining-nums tabular-nums;
   font-family: var(--f-serif);
   font-size: var(--t-h3);
   line-height: 1;

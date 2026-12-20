@@ -14,7 +14,7 @@ import {
 } from './geometry'
 import { mulberry32 } from './rand'
 import { bakeSurface, type Engraving } from './textures'
-import { getOxidised, getPlainSilver, getSatinSilver, silverMaterial } from './materials'
+import { getOxidised, getPlainSilver, silverMaterial } from './materials'
 import { createGlints } from './glints'
 
 export interface Fit {
@@ -52,8 +52,8 @@ export function getRingParts(profile: 'knife' | 'band' | 'dome' | 'thin', engrav
   const key = `${profile}|${engraving}|${width}|${seed}`
   let r = ringCache.get(key)
   if (r) return r
-  const h = 0.2 * width
-  const t = profile === 'knife' ? 0.1 : profile === 'band' ? 0.1 : profile === 'thin' ? 0.07 : 0.13
+  const h = 0.36 * width
+  const t = profile === 'knife' ? 0.1 : profile === 'band' ? 0.12 : profile === 'thin' ? 0.07 : 0.14
   const prof = ringProfile(profile, h, t)
   const geometry = latheFromProfile(prof.points, 192)
   const circ = Math.PI * 2 * (1 + t)
@@ -350,14 +350,11 @@ function buildBracelet(spec: Extract<Spec, { kind: 'bracelet' }>, root: THREE.Gr
     const gap = 1.15
     const rx = 1
     const rz = 0.8
-    class Arc extends THREE.Curve<THREE.Vector3> {
-      getPoint(t: number, target = new THREE.Vector3()) {
-        const th = gap / 2 + (Math.PI * 2 - gap) * t
-        return target.set(rx * Math.sin(th), 0, rz * Math.cos(th))
-      }
-    }
     const turns = 7
-    const geo = sweepGeometry(new Arc(), 420, 36, false, (t, phi) => {
+    const geo = sweepGeometry(new FnCurve((t, target) => {
+      const th = gap / 2 + (Math.PI * 2 - gap) * t
+      return target.set(rx * Math.sin(th), 0, rz * Math.cos(th))
+    }), 420, 36, false, (t, phi) => {
       const taper = 0.86 + 0.14 * Math.sin(Math.PI * t)
       const lobes = 1 + 0.2 * Math.cos(3 * (phi + t * turns * Math.PI * 2))
       const r = 0.085 * taper * lobes
@@ -377,14 +374,24 @@ function buildBracelet(spec: Extract<Spec, { kind: 'bracelet' }>, root: THREE.Gr
     const Rl = pitch * 0.42
     const a = (pitch - Rl) / 2
     const circle = new THREE.EllipseCurve(0, 0, R, R * 0.86, 0, Math.PI * 2, false, 0)
-    const curve = new (class extends THREE.Curve<THREE.Vector3> {
-      getPoint(t: number, target = new THREE.Vector3()) {
-        const p = circle.getPoint(t)
-        return target.set(p.x, 0, p.y)
-      }
-    })()
+    const curve = new FnCurve((t, target) => {
+      const p = circle.getPoint(t)
+      return target.set(p.x, 0, p.y)
+    })
     const geo = linkGeometry(a, Rl, 0.034, 0, 0.42)
     pose.add(chainAlong(curve, true, geo, curve.getLength() / N, 'cable', polish))
+  }
+}
+
+/** Curve from a plain function. */
+class FnCurve extends THREE.Curve<THREE.Vector3> {
+  fn: (t: number, target: THREE.Vector3) => THREE.Vector3
+  constructor(fn: (t: number, target: THREE.Vector3) => THREE.Vector3) {
+    super()
+    this.fn = fn
+  }
+  getPoint(t: number, target = new THREE.Vector3()) {
+    return this.fn(t, target)
   }
 }
 
