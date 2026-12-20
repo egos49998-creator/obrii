@@ -3,4 +3,4 @@ Allow: /
 Disallow: /checkout
 Disallow: /thanks/
 
-Sitemap: https://obrii.example/sitemap.xml
+Sitemap: https://obrii-silver.vercel.app/sitemap.xml

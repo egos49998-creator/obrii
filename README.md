@@ -93,7 +93,7 @@ ffmpeg -i source.mov -vf "scale=1920:-2" -an -c:v libx264 -crf 26 -preset slow -
 npx vercel
 ```
 
-После деплоя замените заглушку `https://obrii.example` на реальный домен в `index.html` (canonical, `og:url`, `og:image`).
+Сейчас сайт живёт на https://obrii-silver.vercel.app. Если адрес изменится (например, подключите свой домен), замените его в `index.html` (canonical, `og:url`, `og:image`, `twitter:image`), `public/robots.txt` и `public/sitemap.xml`.
 
 ---
 
