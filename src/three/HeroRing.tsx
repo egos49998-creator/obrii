@@ -72,7 +72,8 @@ function useGyro() {
 
 // ————————————————————————— scene
 
-const HERO = { profile: 'knife' as const, engraving: 'horizon' as const, width: 1.35, seed: 11 }
+// a chunkier, wider hero band so it reads as a solid object, not an ellipse
+const HERO = { profile: 'knife' as const, engraving: 'horizon' as const, width: 1.6, seed: 11, thick: 1.75 }
 const FOV = 26
 
 function fitRing(c: THREE.PerspectiveCamera, fill: number) {
@@ -85,7 +86,7 @@ function fitRing(c: THREE.PerspectiveCamera, fill: number) {
 }
 
 function RingParticlesScene({ mode }: { mode: 'hero' | 'thanks' }) {
-  const parts = getRingParts(HERO.profile, HERO.engraving, HERO.width, HERO.seed)
+  const parts = getRingParts(HERO.profile, HERO.engraving, HERO.width, HERO.seed, HERO.thick)
   const reduced = useMemo(() => prefersReducedMotion(), [])
   const mobile = useMemo(() => isMobile(), [])
   const scene = useThree((st) => st.scene)
@@ -158,8 +159,9 @@ function RingParticlesScene({ mode }: { mode: 'hero' | 'thanks' }) {
     if (!reduced) v.spin += dt * (mode === 'hero' ? 0.16 : 0.12)
     if (spin.current) spin.current.rotation.y = v.spin + introTurn
     if (tilt.current) {
-      tilt.current.rotation.x = Math.PI / 2 - 0.42 - v.my * 0.32
-      tilt.current.rotation.z = 0.18 - v.mx * 0.4
+      // ~40° off face-on: the inside of the band, its thickness and the top edge all show
+      tilt.current.rotation.x = Math.PI / 2 - 0.7 - v.my * 0.3
+      tilt.current.rotation.z = 0.24 - v.mx * 0.4
     }
     // highlight follows the cursor: point light + environment rotation
     if (light.current) light.current.position.set(v.mx * 4, v.my * 3 + 0.6, 3.2)

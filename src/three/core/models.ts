@@ -50,12 +50,12 @@ export function getModel(product: Pick<Product, 'id' | 'model'>): ModelTemplate 
 const ringCache = new Map<string, { geometry: THREE.BufferGeometry; material: THREE.MeshPhysicalMaterial; profileH: number }>()
 
 /** Lathe ring with baked engraving. Shared by product views, hero and exploded view. */
-export function getRingParts(profile: 'knife' | 'band' | 'dome' | 'thin', engraving: Engraving, width: number, seed: number) {
-  const key = `${profile}|${engraving}|${width}|${seed}`
+export function getRingParts(profile: 'knife' | 'band' | 'dome' | 'thin', engraving: Engraving, width: number, seed: number, thick = 1) {
+  const key = `${profile}|${engraving}|${width}|${seed}|${thick}`
   let r = ringCache.get(key)
   if (r) return r
   const h = 0.36 * width
-  const t = profile === 'knife' ? 0.1 : profile === 'band' ? 0.12 : profile === 'thin' ? 0.07 : 0.14
+  const t = (profile === 'knife' ? 0.1 : profile === 'band' ? 0.12 : profile === 'thin' ? 0.07 : 0.14) * thick
   const prof = ringProfile(profile, h, t)
   const geometry = latheFromProfile(prof.points, 192)
   const circ = Math.PI * 2 * (1 + t)
@@ -204,7 +204,7 @@ function necklaceCurve(rx = 0.95, rz = 0.72, drop = 1.05) {
 
 function buildChain(spec: Extract<Spec, { kind: 'chain' }>, root: THREE.Group) {
   const pose = new THREE.Group()
-  pose.rotation.set(0.18, 0, 0)
+  pose.rotation.set(0.85, 0, 0.06) // the necklace loop leans toward the camera so it opens up into a readable shape
   root.add(pose)
   const k = spec.thickness
   const curve = necklaceCurve()
@@ -528,12 +528,4 @@ export function showcaseElevation(kind: ModelSpec['kind']) {
 export function frameDistance(fit: Fit, fov: number, aspect: number, fill = 0.92) {
   const tv = Math.tan(THREE.MathUtils.degToRad(fov) / 2)
   return fit.radius / (fill * tv * Math.min(1, aspect || 1))
-}
-
-/** Distance for a perspective camera (vertical fov in degrees) to fit a spinning object into a viewport. */
-export function fitDistance(fit: Fit, fov: number, aspect: number, margin = 1.12) {
-  const tv = Math.tan(THREE.MathUtils.degToRad(fov) / 2)
-  const dV = (fit.halfH * margin) / tv + fit.radiusXZ * 0.5
-  const dH = (fit.radiusXZ * margin) / (tv * aspect) + fit.radiusXZ * 0.6
-  return Math.max(dV, dH)
 }
